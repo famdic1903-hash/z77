@@ -8,9 +8,9 @@ export const site = {
 // Giscus 配置：去 https://giscus.app 走一次授权，把 repoId 和 categoryId 抄进来
 export const giscus = {
   repo: 'famdic1903-hash/z77',
-  repoId: '',
+  repoId: 'R_kgDOV_5wvg',
   category: 'General',
-  categoryId: '',
+  categoryId: 'DIC_kwDOV_5wvs4DMN7D',
   mapping: 'pathname',
   lang: 'zh-CN',
 };
