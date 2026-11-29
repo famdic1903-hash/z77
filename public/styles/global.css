@@ -1,4 +1,4 @@
-:root {
+﻿:root {
   --ink: #1c1b18;
   --muted: #6b675f;
   --paper: #fbfaf7;
@@ -152,7 +152,7 @@ th { color: var(--muted); font-weight: 600; background: #f6f3ec; }
 .openq .why { color: var(--muted); font-size: 0.9rem; }
 
 /* 评论占位 */
-.giscus-box {
+.comment-box {
   margin-top: 2.5rem;
   padding: 1rem;
   border: 1px dashed var(--line);

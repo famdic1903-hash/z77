@@ -5,12 +5,12 @@ export const site = {
   repo: 'https://github.com/famdic1903-hash/z77',
 };
 
-// Giscus 配置：去 https://giscus.app 走一次授权，把 repoId 和 categoryId 抄进来
-export const giscus = {
-  repo: 'famdic1903-hash/z77',
-  repoId: 'R_kgDOV_5wvg',
-  category: 'General',
-  categoryId: 'DIC_kwDOV_5wvs4DMN7D',
-  mapping: 'pathname',
+// 评论系统：Waline（匿名可留言，不需要 GitHub 账号）
+// serverURL 填 Vercel 部署后拿到的域名，例如 https://z77-comments.vercel.app
+// 换独立域名时，只改这一个字段
+export const waline = {
+  serverURL: '',
   lang: 'zh-CN',
+  requiredMeta: ['nick'] as const,
+  login: 'disable' as const,
 };

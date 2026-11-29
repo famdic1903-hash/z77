@@ -1,0 +1,33 @@
+---
+import { waline, site } from '../config';
+const configured = Boolean(waline.serverURL);
+---
+{!configured && (
+  <div class="comment-box">
+    匿名评论区正在部署（Waline）。建好后在这里直接留言，只填昵称即可，不需要 GitHub 账号。<br />
+    在那之前，直接发邮件：<a href={`mailto:${site.email}`}>{site.email}</a>
+  </div>
+)}
+
+{configured && (
+  <>
+    <div id="waline"></div>
+    <script>
+      import { init } from '@waline/client';
+      import '@waline/client/style';
+
+      init({
+        el: '#waline',
+        serverURL: waline.serverURL,
+        lang: waline.lang,
+        login: 'disable',
+        requiredMeta: ['nick'],
+        pageview: false,
+        comment: true,
+        dark: false,
+        search: false,
+        reaction: false,
+      });
+    </script>
+  </>
+)}

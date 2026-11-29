@@ -3,7 +3,7 @@ import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import StatusBadge from '../../components/StatusBadge.astro';
 import VerdictTimeline from '../../components/VerdictTimeline.astro';
-import Giscus from '../../components/Giscus.astro';
+import Waline from '../../components/Waline.astro';
 import { baseUrl } from '../../lib/paths';
 
 export async function getStaticPaths() {
@@ -66,6 +66,7 @@ const o = d.observer;
 
   <section>
     <h2>讨论</h2>
-    <Giscus />
+    <p class="meta">不用注册，填个昵称就能留言。广告和人身攻击会删。</p>
+    <Waline />
   </section>
 </Base>
