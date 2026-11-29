@@ -43,6 +43,24 @@ powershell -ExecutionPolicy Bypass -File scripts\deploy.ps1
 > 为什么不用 GitHub Actions：首次推送用的 token 没有 `workflow` 权限，推不了 workflow 文件。
 > 以后如果拿到带 `workflow` scope 的 token，可以换回 Actions（`.github/workflows/deploy.yml` 在历史提交里）。
 
+## 凭证
+
+写权限用 fine-grained token，只授权本仓库的 `Contents: Read and write`，存在本机、不在仓库里：
+
+```
+K:\workdata\生其他\个人配置\密钥\github-z77.token
+```
+
+发布前读进环境变量：
+
+```powershell
+$env:GH_TOKEN = (Get-Content -Raw 'K:\workdata\生其他\个人配置\密钥\github-z77.token').Trim()
+powershell -ExecutionPolicy Bypass -File scripts\deploy.ps1
+```
+
+token 到期后重新生成，覆盖这个文件即可，脚本不用改。
+
+
 
 ## 备份与复活
 
