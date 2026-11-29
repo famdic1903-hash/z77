@@ -225,6 +225,59 @@ details summary { cursor: pointer; color: var(--accent); font-size: 0.92rem; }
   }
 }
 
+/* 实验记录时间线 */
+.log-timeline {
+  border-left: 2px solid var(--line);
+  padding-left: 1.5rem;
+  margin: 1.6rem 0 2rem;
+}
+.log-entry {
+  position: relative;
+  margin: 0 0 2.2rem;
+}
+.log-entry::before {
+  content: "";
+  position: absolute;
+  left: calc(-1.5rem - 6px);
+  top: 0.5rem;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.log-entry.pending::before {
+  background: var(--paper);
+  border: 2px solid var(--line);
+}
+.log-entry.pending { opacity: 0.72; }
+.log-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.8rem;
+  align-items: baseline;
+  margin-bottom: 0.4rem;
+}
+.log-date {
+  font-size: 0.8rem;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.log-tag {
+  font-size: 0.74rem;
+  padding: 0.05rem 0.45rem;
+  border-radius: 3px;
+  background: #efe9dc;
+  color: #6b5a3e;
+}
+.log-note {
+  font-size: 0.9rem;
+  color: var(--muted);
+  border-left: 2px solid var(--line);
+  padding-left: 0.7rem;
+  margin-top: 0.7rem;
+}
+.log-entry table { margin: 0.8rem 0; }
+
 hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
 
 @media (max-width: 560px) {

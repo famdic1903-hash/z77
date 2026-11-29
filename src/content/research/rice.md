@@ -63,18 +63,40 @@ openQuestions:
 
 完整规范见[方法页](/z77/method/)。
 
-## 目前记录到哪
+<h2>实验记录</h2>
 
-只有一锅，2026-11-29 晚，1.5 量杯米、1:1 水、洗两次、不保温、精华饭、预约 19:00。
+<p class="meta">每锅一条，沿时间线往下排。同一行字段固定，改变量时一看就知道和上一锅差在哪。</p>
 
-| 项目 | 记录 |
-|---|---|
-| 米量 | 1.5 量杯（约 220 g，待标定） |
-| 水 | 1.5 量杯 ≈ 270 g，重量比约 1.2–1.25 |
-| 洗米 | 2 次，洗后尽量沥干 |
-| 浸泡 | 预约造成 72 分钟冷泡 |
-| 焖制 | 0（不保温，跳闸即开盖） |
-| 评分 | 待补 |
+<div class="log-timeline">
+
+  <article class="log-entry">
+    <div class="log-head">
+      <span class="log-date">2026-11-29 晚</span>
+      <span class="log-tag">第 1 锅 · 基线</span>
+    </div>
+    <p>现状做法，一锅到底没做任何干预。相当于对照组。</p>
+    <table>
+      <tr><th>变量</th><th>本次取值</th><th>相对上一锅</th></tr>
+      <tr><td>米量</td><td>1.5 量杯（约 220 g，待标定）</td><td>—</td></tr>
+      <tr><td>水米比</td><td>体积 1:1（≈ 270 g），折重量约 1.2–1.25</td><td>—</td></tr>
+      <tr><td>洗米</td><td>2 次，洗后尽量沥干</td><td>—</td></tr>
+      <tr><td>浸泡</td><td>72 分钟（预约造成，非本意）</td><td>—</td></tr>
+      <tr><td>模式 / 口感档</td><td>精华饭 / 劲道 Q 弹 / 秋田小町档</td><td>—</td></tr>
+      <tr><td>焖制</td><td>0（不保温，跳闸即开盖）</td><td>—</td></tr>
+      <tr><td>评分</td><td>待补</td><td>—</td></tr>
+    </table>
+    <p class="log-note">发现：预约不是"提前准备"，是 72 分钟冷泡。这可能是"饭有时太烂"的真凶，也是后面所有锅次必须盯住的混杂因素。</p>
+  </article>
+
+  <article class="log-entry pending">
+    <div class="log-head">
+      <span class="log-date">待记录</span>
+      <span class="log-tag">第 2 锅</span>
+    </div>
+    <p>计划：其余照抄第 1 锅，只改一处——<b>现煮不预约</b>，把浸泡从 72 分钟压到 0。用来单独验证"冷泡"这件事。</p>
+  </article>
+
+</div>
 
 ## 原始凭据：能证明什么，不能证明什么
 
