@@ -1,8 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
-const base = import.meta.env.BASE_URL;
+import { baseUrl } from '../lib/paths';
 const files = [
-  { name: 'rice-cooking-log.csv', desc: '米饭实验·原始记录（每锅一行，26 列）', size: '1 行有效' },
+  { name: 'rice-cooking-log.csv', desc: '米饭实验·原始记录（每锅一行，26 列）', size: '2 行（含 1 行示例）' },
 ];
 ---
 <Base title="数据 · z77">
@@ -14,7 +14,7 @@ const files = [
     <tbody>
       {files.map((f) => (
         <tr>
-          <td><a href={`${base}data/${f.name}`}>{f.name}</a></td>
+          <td><a href={`${baseUrl}data/${f.name}`}>{f.name}</a></td>
           <td>{f.desc}</td>
           <td>{f.size}</td>
         </tr>

@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import StatusBadge from '../components/StatusBadge.astro';
 import { site } from '../config';
+import { baseUrl } from '../lib/paths';
 
 const all = await getCollection('research');
 const sorted = [...all].sort((a, b) => b.data.updated.localeCompare(a.data.updated));
@@ -11,7 +12,6 @@ const groups = [
   { key: 'observing', label: '长期观察' },
   { key: 'frozen', label: '已冻结' },
 ] as const;
-const base = import.meta.env.BASE_URL;
 const latest = (v: any[]) => (v && v.length ? v[v.length - 1] : null);
 ---
 <Base>
@@ -19,7 +19,7 @@ const latest = (v: any[]) => (v && v.length ? v[v.length - 1] : null);
   <p>{site.tagline}</p>
   <p class="meta">
     共 {all.length} 项研究 · 全部单样本、主观评分、随时可能推翻 ·
-    <a href={`${base}method`}>先看方法</a>
+    <a href={`${baseUrl}method`}>先看方法</a>
   </p>
 
   {groups.map((g) => {
@@ -31,7 +31,7 @@ const latest = (v: any[]) => (v && v.length ? v[v.length - 1] : null);
         {items.map((i) => {
           const v = latest(i.data.verdicts);
           return (
-            <a class="card" href={`${base}research/${i.id}/`}>
+            <a class="card" href={`${baseUrl}research/${i.id}/`}>
               <h3>{i.data.title} <StatusBadge status={i.data.status} /></h3>
               <div class="card-summary">{i.data.summary}</div>
               {v && (
