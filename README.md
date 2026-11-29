@@ -30,10 +30,19 @@ npm run serve      # 用 dist/ 起静态服务（模拟"拿到包就能跑"）
 
 ## 发布到 GitHub Pages
 
-1. push 到 `famdic1903-hash/z77` 的 `main`；
-2. 仓库 Settings → Pages → Source 选 **GitHub Actions**；
-3. `.github/workflows/deploy.yml` 会自动构建并发布；
-4. 地址：`https://famdic1903-hash.github.io/z77/`。
+已配置为 **deploy 分支发布**（构建产物进 Git，正好当备份）：
+
+```bash
+powershell -ExecutionPolicy Bypass -File scripts\deploy.ps1
+```
+
+脚本会 `npm run build`，把 `dist/` 推到 `deploy` 分支（force 覆盖），Pages 自动重建，1–2 分钟生效。
+
+仓库 Settings → Pages 当前设置：源 = `deploy` 分支 · `/` 根目录。
+
+> 为什么不用 GitHub Actions：首次推送用的 token 没有 `workflow` 权限，推不了 workflow 文件。
+> 以后如果拿到带 `workflow` scope 的 token，可以换回 Actions（`.github/workflows/deploy.yml` 在历史提交里）。
+
 
 ## 备份与复活
 
