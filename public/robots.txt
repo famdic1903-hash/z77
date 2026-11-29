@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://famdic1903-hash.github.io/z77/sitemap-index.xml
