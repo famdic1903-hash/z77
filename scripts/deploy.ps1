@@ -9,11 +9,18 @@ param(
 $ErrorActionPreference = 'Continue'
 $root = Split-Path -Parent $PSScriptRoot
 
+# npm 缓存放在项目内，避免沙箱/权限问题导致 build 静默失败
+$env:npm_config_cache = Join-Path $root '_npm-cache'
+$env:ASTRO_TELEMETRY_DISABLED = '1'
+
 Push-Location $root
 try {
-  $env:ASTRO_TELEMETRY_DISABLED = '1'
   Write-Host '构建中...'
   npm run build
+  if ($LASTEXITCODE -ne 0) {
+    Write-Host '构建失败，中止发布（dist 未更新）'
+    exit 1
+  }
 
   $tmp = Join-Path $env:TEMP ('z77-deploy-' + (Get-Date -Format 'HHmmss'))
   New-Item -ItemType Directory -Force -Path $tmp | Out-Null
