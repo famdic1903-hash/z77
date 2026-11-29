@@ -9,7 +9,7 @@ export const site = {
 // serverURL 填 Vercel 部署后拿到的域名，例如 https://z77-comments.vercel.app
 // 换独立域名时，只改这一个字段
 export const waline = {
-  serverURL: '',
+  serverURL: 'https://z77-waline.vercel.app',
   lang: 'zh-CN',
   requiredMeta: ['nick'] as const,
   login: 'disable' as const,

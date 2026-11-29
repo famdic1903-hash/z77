@@ -18,6 +18,9 @@ try {
   $tmp = Join-Path $env:TEMP ('z77-deploy-' + (Get-Date -Format 'HHmmss'))
   New-Item -ItemType Directory -Force -Path $tmp | Out-Null
   Copy-Item (Join-Path $root 'dist\*') $tmp -Recurse -Force
+  # GitHub Pages 默认走 Jekyll，会忽略 _astro 目录；.nojekyll 关掉它
+  $noj = Join-Path $root 'dist\.nojekyll'
+  if (Test-Path $noj) { Copy-Item $noj $tmp -Force }
 
   git -C $tmp init -b deploy 2>&1 | Out-Null
   git -C $tmp add -A

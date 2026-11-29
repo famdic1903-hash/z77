@@ -15,6 +15,7 @@ const configured = Boolean(waline.serverURL);
     <script>
       import { init } from '@waline/client';
       import '@waline/client/style';
+      import { waline } from '../config';
 
       init({
         el: '#waline',
