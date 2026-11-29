@@ -1,0 +1,49 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import StatusBadge from '../components/StatusBadge.astro';
+import { site } from '../config';
+
+const all = await getCollection('research');
+const sorted = [...all].sort((a, b) => b.data.updated.localeCompare(a.data.updated));
+const groups = [
+  { key: 'ongoing', label: '进行中' },
+  { key: 'observing', label: '长期观察' },
+  { key: 'frozen', label: '已冻结' },
+] as const;
+const base = import.meta.env.BASE_URL;
+const latest = (v: any[]) => (v && v.length ? v[v.length - 1] : null);
+---
+<Base>
+  <h1>z77 生活实验档案</h1>
+  <p>{site.tagline}</p>
+  <p class="meta">
+    共 {all.length} 项研究 · 全部单样本、主观评分、随时可能推翻 ·
+    <a href={`${base}method`}>先看方法</a>
+  </p>
+
+  {groups.map((g) => {
+    const items = sorted.filter((i) => i.data.status === g.key);
+    if (!items.length) return null;
+    return (
+      <section>
+        <div class="group-title">{g.label} · {items.length}</div>
+        {items.map((i) => {
+          const v = latest(i.data.verdicts);
+          return (
+            <a class="card" href={`${base}research/${i.id}/`}>
+              <h3>{i.data.title} <StatusBadge status={i.data.status} /></h3>
+              <div class="card-summary">{i.data.summary}</div>
+              {v && (
+                <div class="card-verdict">
+                  <span class="t-date">当下的看法（{v.date}）：</span>
+                  {v.claim}
+                </div>
+              )}
+            </a>
+          );
+        })}
+      </section>
+    );
+  })}
+</Base>

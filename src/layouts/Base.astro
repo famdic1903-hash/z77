@@ -1,0 +1,40 @@
+---
+import { site } from '../config';
+const { title = site.title, description = site.tagline } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const nav = [
+  { href: '', label: '研究' },
+  { href: 'method', label: '方法' },
+  { href: 'data', label: '数据' },
+  { href: 'about', label: '关于' },
+];
+---
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="stylesheet" href={`${base}styles/global.css`} />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href={base}>z77</a>
+      <nav>
+        {nav.map((n) => <a href={`${base}${n.href}`}>{n.label}</a>)}
+      </nav>
+    </header>
+    <main>
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <p>
+        邮箱：<a href={`mailto:${site.email}`}>{site.email}</a>
+        · <a href={site.repo}>GitHub</a>
+        · 全站纯静态，可随时打包复活
+      </p>
+      <p>这里的研究都是单样本、主观评分、随时可能被推翻。引用请连同日期一起引。</p>
+    </footer>
+  </body>
+</html>

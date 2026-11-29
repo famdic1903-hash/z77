@@ -1,0 +1,28 @@
+---
+import { giscus, site } from '../config';
+const configured = Boolean(giscus.repoId && giscus.categoryId);
+---
+{configured && (
+  <script
+    is:inline
+    src="https://giscus.app/client.js"
+    data-repo={giscus.repo}
+    data-repo-id={giscus.repoId}
+    data-category={giscus.category}
+    data-category-id={giscus.categoryId}
+    data-mapping={giscus.mapping}
+    data-lang={giscus.lang}
+    data-reactions-enabled="1"
+    data-emit-metadata="0"
+    data-theme="light"
+    data-input-position="top"
+    crossorigin="anonymous"
+    async></script>
+)}
+{!configured && (
+  <div class="giscus-box">
+    评论区还没接通：去 <a href="https://giscus.app">giscus.app</a> 授权一次，把 repoId 和
+    categoryId 填进 <code>src/config.ts</code> 即可。<br />
+    在那之前，直接发邮件：<a href={`mailto:${site.email}`}>{site.email}</a>
+  </div>
+)}

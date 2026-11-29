@@ -1,0 +1,36 @@
+---
+import Base from '../layouts/Base.astro';
+const base = import.meta.env.BASE_URL;
+const files = [
+  { name: 'rice-cooking-log.csv', desc: '米饭实验·原始记录（每锅一行，26 列）', size: '1 行有效' },
+];
+---
+<Base title="数据 · z77">
+  <h1>数据</h1>
+  <p>原始记录全部公开。想复现、想挑错、想拿去对比，都直接下载。</p>
+
+  <table>
+    <thead><tr><th>文件</th><th>内容</th><th>备注</th></tr></thead>
+    <tbody>
+      {files.map((f) => (
+        <tr>
+          <td><a href={`${base}data/${f.name}`}>{f.name}</a></td>
+          <td>{f.desc}</td>
+          <td>{f.size}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+
+  <h2>字段说明</h2>
+  <p>
+    时间（下锅/开始加热/跳闸/拔电）四个时刻分开记，是为了算浸泡时长和焖制时长。
+    水米比一律记重量比；用体积法的会另注。<b>评分 1–5 分，5 最好</b>。
+  </p>
+
+  <h2>想要完整备份</h2>
+  <p>
+    发邮件索取，我给你一个 zip：源码、构建产物、全部原始数据，解压就能跑。
+    或者直接 <code>git clone</code> 仓库。
+  </p>
+</Base>

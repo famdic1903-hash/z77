@@ -1,0 +1,71 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import StatusBadge from '../../components/StatusBadge.astro';
+import VerdictTimeline from '../../components/VerdictTimeline.astro';
+import Giscus from '../../components/Giscus.astro';
+
+export async function getStaticPaths() {
+  const items = await getCollection('research');
+  return items.map((item) => ({ params: { slug: item.id }, props: { item } }));
+}
+
+const { item } = Astro.props;
+const { Content } = await render(item);
+const d = item.data;
+const verdicts = d.verdicts ?? [];
+const latest = verdicts.length ? verdicts[verdicts.length - 1] : null;
+const base = import.meta.env.BASE_URL;
+const o = d.observer;
+---
+<Base title={`${d.title} · z77`} description={d.summary}>
+  <p class="meta"><a href={base}>← 全部研究</a></p>
+  <h1>{d.title}</h1>
+
+  <div class="meta">
+    <StatusBadge status={d.status} />
+    <span>开始 {d.started}</span>
+    <span>最后更新 {d.updated}</span>
+    <span>第 {d.version} 版</span>
+    {o && <span>观察者：{o.age ?? '—'} 岁 · {o.weight ?? ''} · {o.phase ?? ''} · {o.season ?? ''}</span>}
+  </div>
+
+  {latest && (
+    <div class:list={['current', latest.type]}>
+      <div class="label">
+        截至 {latest.date} 的看法 · {latest.type === 'hard' ? '硬结论（客观、可复现）' : '软结论（主观、会漂）'} · 信心 {latest.confidence}
+      </div>
+      <div class="claim">{latest.claim}</div>
+      {latest.basis && <div class="t-basis">依据：{latest.basis}</div>}
+    </div>
+  )}
+
+  <Content />
+
+  {verdicts.length > 0 && (
+    <section>
+      <h2>结论变迁</h2>
+      <p class="meta">只追加，不覆盖。改主意本身也是数据。</p>
+      <VerdictTimeline verdicts={verdicts} />
+    </section>
+  )}
+
+  {d.openQuestions.length > 0 && (
+    <section>
+      <h2>还没答案的问题</h2>
+      <ul class="openq">
+        {d.openQuestions.map((q) => (
+          <li>
+            {q.q}
+            {q.why && <div class="why">为什么可能一直没有答案：{q.why}</div>}
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  <section>
+    <h2>讨论</h2>
+    <Giscus />
+  </section>
+</Base>

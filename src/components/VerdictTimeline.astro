@@ -1,0 +1,24 @@
+---
+type Verdict = {
+  date: string;
+  type: 'hard' | 'soft';
+  confidence: '低' | '中' | '高';
+  claim: string;
+  basis?: string;
+};
+const { verdicts = [] } = Astro.props as { verdicts?: Verdict[] };
+const sorted = [...verdicts].sort((a, b) => a.date.localeCompare(b.date));
+---
+<ul class="timeline">
+  {sorted.map((v) => (
+    <li class={v.type}>
+      <div class="t-date">
+        {v.date}
+        <span class="tag">{v.type === 'hard' ? '硬结论' : '软结论'}</span>
+        <span class="tag">信心 {v.confidence}</span>
+      </div>
+      <div class="t-claim">{v.claim}</div>
+      {v.basis && <div class="t-basis">依据：{v.basis}</div>}
+    </li>
+  ))}
+</ul>

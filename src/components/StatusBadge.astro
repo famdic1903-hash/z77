@@ -1,0 +1,9 @@
+---
+const { status } = Astro.props as { status: 'ongoing' | 'observing' | 'frozen' };
+const map = {
+  ongoing: '进行中',
+  observing: '长期观察',
+  frozen: '已冻结',
+};
+---
+<span class="badge" class:list={[status]}>{map[status]}</span>
