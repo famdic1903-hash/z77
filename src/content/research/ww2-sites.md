@@ -4,7 +4,7 @@ summary: 一组二战遗址的 then/now 对比图，逐个核实：九处地点�
 status: ongoing
 started: 2026-12-06
 updated: 2026-12-06
-version: 1
+version: 2
 tags: [二战, 今昔对比, AI 图片, 核实]
 verdicts:
   - date: 2026-12-06
@@ -38,15 +38,30 @@ openQuestions:
 
 <h3>犹他海滩（Utah Beach）</h3>
 
+<figure>
+  <img src="/z77/images/ww2/utah-beach.jpg" alt="犹他海滩 1944 与现在对比" loading="lazy" />
+  <figcaption>犹他海滩，1944-06-06 与现在。上：登陆舰与滩头；下：同一段海岸线的航拍。</figcaption>
+</figure>
+
 <p>1944 年 6 月 6 日，美军第 4 步兵师在这里登陆，是五个登陆滩头里最西、伤亡最小的一个，约 200 人。图里那张航拍——登陆舰密密麻麻排到天边——是真实的战时影像，也是"霸王行动"最著名的画面之一。</p>
 
 <p>出发地就在后面要说的普利茅斯：第 4 步兵师是从英国德文郡的 Saltash Passage 上的船。</p>
 
 <h3>奥马哈海滩（Omaha Beach）</h3>
 
+<figure>
+  <img src="/z77/images/ww2/omaha-beach.jpg" alt="奥马哈海滩悬崖公路 1944 与现在" loading="lazy" />
+  <figcaption>奥马哈海滩，悬崖下的公路，1944 与现在。这条盘山路是今天游客最常拍的机位。</figcaption>
+</figure>
+
 <p>同一天，美军第 1 和第 29 步兵师在这里撞上了最硬的防线，伤亡以千计，是"D 日血滩"的代名词。图里那条从崖顶盘下来的公路，是今天游客最常拍的机位——八十年前，那条路上全是弹坑和残骸。</p>
 
 <h3>奥克角（Pointe du Hoc）</h3>
+
+<figure>
+  <img src="/z77/images/ww2/pointe-du-hoc.jpg" alt="奥克角德军掩体 1944 与现在" loading="lazy" />
+  <figcaption>奥克角，德军掩体，1944 与现在。弹坑至今保留，掩体表面还嵌着弹痕。</figcaption>
+</figure>
 
 <p>奥马哈以西 6.4 公里，30 米高的悬崖。1944 年 6 月 6 日清晨，第 2 游骑兵营 200 多人用绳梯和火箭钩攀上崖顶，却发现德军把大炮挪走了、只留下木头模型。三天后救援到达时，77 人阵亡。</p>
 
@@ -56,6 +71,11 @@ openQuestions:
 
 <h3>堤道（Causeway）</h3>
 
+<figure>
+  <img src="/z77/images/ww2/causeway.jpg" alt="诺曼底堤道 1944 与现在" loading="lazy" />
+  <figcaption>诺曼底堤道，1944 与现在。第 101 空降师在这一带反复争夺。</figcaption>
+</figure>
+
 <p>图里那条穿过沼泽、两侧是水渠的直路，是诺曼底典型的"堤道"地形。1944 年 6 月，第 101 空降师在这一带反复争夺——谁控制堤道，谁就控制了从滩头向内陆的出口。</p>
 
 <p>今天的堤道还是那条线，只是柏油代替了土路，沼泽改成了草场和水渠。</p>
@@ -64,11 +84,21 @@ openQuestions:
 
 <h3>普利茅斯（Plymouth）</h3>
 
+<figure>
+  <img src="/z77/images/ww2/plymouth.jpg" alt="普利茅斯 1944 与现在" loading="lazy" />
+  <figcaption>普利茅斯，1944 与现在。背景的教堂塔楼是同一个，街景已经完全不同。</figcaption>
+</figure>
+
 <p>1941 年，这座城市被德军空袭炸成废墟，市中心几乎夷平。三年后，它成了诺曼底登陆最重要的出发港之一：美军第 4 步兵师从这里登船去犹他海滩，美军第七军司令部也设在这附近。</p>
 
 <p>图里那张 1944 年的照片，背景是普利茅斯的教堂塔楼；今天的同一位置是环岛、红绿灯和双层巴士。这是整组图里对比最"日常"的一张，也最真实——战争结束后，城市就是长成了普通城市的样子。</p>
 
 <h3>蒙塞尔海堡（Maunsell Forts）</h3>
+
+<figure>
+  <img src="/z77/images/ww2/munsell-forts.jpg" alt="蒙塞尔海堡 1943 与现在" loading="lazy" />
+  <figcaption>蒙塞尔海堡，泰晤士河口，1943 与现在。锈迹和倾斜角度都能对上。</figcaption>
+</figure>
 
 <p>泰晤士河口外 15 公里，海面上立着七座铁塔。1942 年，工程师 Guy Maunsell 设计它们用来防德军轰炸机和布雷机，战后 1950 年代退役。</p>
 
@@ -77,6 +107,11 @@ openQuestions:
 <p>这组图里，蒙塞尔海堡是<b>最经得起对比</b>的一处：1943 年什么样、2026 年什么样，锈迹和倾斜角度都能对上。</p>
 
 <h3>U 艇残骸（1917）</h3>
+
+<figure>
+  <img src="/z77/images/ww2/u-boat-wreck.jpg" alt="U 艇残骸 1917 与 2026（存疑）" loading="lazy" />
+  <figcaption>U 艇残骸，1917 与 2026。<b>这张存疑</b>：找不到"整艘搁浅在沙滩上"的对应记录。</figcaption>
+</figure>
 
 <p>这一张<b>存疑</b>。</p>
 
@@ -88,6 +123,11 @@ openQuestions:
 
 <h3>折钵山（Mount Suribachi）</h3>
 
+<figure>
+  <img src="/z77/images/ww2/iwo-jima.jpg" alt="硫磺岛折钵山 1945 与现在" loading="lazy" />
+  <figcaption>硫磺岛折钵山，1945 与现在。岛上留着的日军火炮、锈蚀装备，散在绿植里。</figcaption>
+</figure>
+
 <p>1945 年 2 月 19 日到 3 月 26 日，硫磺岛。折钵山是那座火山锥，也是那张"星条旗插上折钵山"照片的拍摄地——二战最著名的影像之一。</p>
 
 <p>今天的硫磺岛：<b>平民禁止上岛</b>，岛上还留着锈蚀的坦克、舰体残骸，散在茂密的绿植里，空气里有硫磺味。日本每年仍在岛上搜寻阵亡者遗骨。2025 年 4 月，天皇夫妇登岛参加了 80 周年纪念。</p>
@@ -96,7 +136,20 @@ openQuestions:
 
 <h2>四、哪几张"2026"不像实拍</h2>
 
-<p>按疑点从高到低：</p>
+<figure>
+  <img src="/z77/images/ww2/bridge-1944-2026.jpg" alt="1944 桥下士兵与 2026 同一位置（存疑）" loading="lazy" />
+  <figcaption>1944 桥下士兵 / 2026 同一位置。<b>存疑</b>：士兵排列、枪口朝向、光影都偏"摆拍"，桥体与旧照对不上。</figcaption>
+</figure>
+
+<figure>
+  <img src="/z77/images/ww2/carrier-1964-2026.jpg" alt="航母 1964 与 2026（存疑）" loading="lazy" />
+  <figcaption>航母，1964 与 2026。<b>存疑</b>：退役航母一般系泊码头，不会漂在海上锈成那样。</figcaption>
+</figure>
+
+<figure>
+  <img src="/z77/images/ww2/aerial-1944.jpg" alt="1944 航拍轰炸与 2026（疑点中等）" loading="lazy" />
+  <figcaption>1944 航拍轰炸 / 2026。<b>疑点中等</b>：爆炸云与海面的光照方向不一致。</figcaption>
+</figure>
 
 <table>
   <tr><th>图</th><th>疑点</th><th>结论</th></tr>
@@ -137,3 +190,7 @@ openQuestions:
 <p>这十三张图里，九处地点都是真的，而且都值得去。奥克角的弹坑、蒙塞尔海堡的锈塔、硫磺岛的火山锥，站在那儿的感觉，不需要任何合成图来加强。</p>
 
 <p>反倒是那些被加过工的"现在"最可惜：它们本来拍的是真实的地方，却因为要更好看，先把自己弄假了。</p>
+
+<h2>图片说明</h2>
+
+<p class="meta">以下图片均来自社交媒体流传的对比图，已压缩存档。真实性判断见正文，不做二次加工。</p>
