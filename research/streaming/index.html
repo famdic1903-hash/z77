@@ -1,6 +1,31 @@
 <!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>电视串流失败之后：一台无头手机怎么救回来的（两天实录） · z77</title><meta name="description" content="第一天在电视上折腾到 27 帧，降分辨率、降码率全试过，越调越差。第二天晚上想起一台碎屏手机，接上去 46 帧，卡在两个坑上——一个助手解决了，一个是我自己在网上找到的。"><meta name="google-site-verification" content="rDpj0O_58avH_nyo7EEuvbPNC4SI6H-q0qWflvL0Eyw"><link rel="canonical" href="https://famdic1903-hash.github.io/z77/research/streaming/"><link rel="alternate" type="application/rss+xml" title="z77 生活实验档案" href="/z77/rss.xml"><meta property="og:type" content="website"><meta property="og:title" content="电视串流失败之后：一台无头手机怎么救回来的（两天实录） · z77"><meta property="og:description" content="第一天在电视上折腾到 27 帧，降分辨率、降码率全试过，越调越差。第二天晚上想起一台碎屏手机，接上去 46 帧，卡在两个坑上——一个助手解决了，一个是我自己在网上找到的。"><meta property="og:url" content="https://famdic1903-hash.github.io/z77/research/streaming/"><meta name="twitter:card" content="summary"><link rel="stylesheet" href="/z77/styles/global.css"><link rel="stylesheet" href="/z77/_astro/Waline.vwYoXT3E.css"></head><body><header class="site-header"><a class="brand" href="/z77/">z77</a><nav><a href="/z77/">研究</a><a href="/z77/method">方法</a><a href="/z77/data">数据</a><a href="/z77/about">关于</a></nav></header><main><p class="meta"><a href="/z77/">← 全部研究</a></p><h1>电视串流失败之后：一台无头手机怎么救回来的（两天实录）</h1><div class="meta"><span class="badge ongoing">进行中</span><span>开始 2026-12-05</span><span>最后更新 2026-12-06</span><span>第 3 版</span></div><div class="current hard"><div class="label">截至 2026-12-06 的看法 · 硬结论（客观、可复现） · 信心 高</div><div class="claim">左侧 94 像素黑边不是分辨率，是三星把挖孔区域默认遮挡、横屏时落到左边；解法是给应用开「显示相机图案」。</div><div class="t-basis">依据：dumpsys window 显示 mAppBounds = Rect(94, 0 - 1920, 1035)</div></div><h2>起点</h2>
 <p>75 寸电视挂在客厅，PC 在书房。想躺着玩 4K 游戏，最省事的办法是让电视自己连 PC——串流客户端电视上有，Sunshine 装 PC 上就行。</p>
 <p>这事看起来半小时能搞定。实际花了两天。</p>
+<h2>实施条件</h2>
+<p>先说清楚环境，不然下面的数据没法复现。</p>
+<table>
+  <tr><th>环节</th><th>具体配置</th></tr>
+  <tr><td>PC（串流服务端）</td><td>AMD Ryzen 7 9700X · RTX 4070 Ti SUPER · ASUS B650M-PLUS · 32 GB DDR5 · 振华 LEADEX VII 1200W，<b>有线</b>接入（192.168.31.97）</td></tr>
+  <tr><td>手机（串流客户端）</td><td>三星 Galaxy Z Flip5（SM-F731U），骁龙 8 Gen 2，<b>无头改机</b>（内屏已拆），外接散热风扇，WiFi 6E</td></tr>
+  <tr><td>电视（显示端）</td><td>酷开 75K6 Ultra（75P8F），75 寸 Mini LED 2304 分区，4000 尼特，144Hz 面板，<b>百兆网口</b></td></tr>
+  <tr><td>路由器</td><td>型号待补（局域网 192.168.31.x）</td></tr>
+  <tr><td>连接方式</td><td>PC 有线 → 路由器 → WiFi 6E → Flip5 → USB-C 转 HDMI → 电视</td></tr>
+</table>
+<pre><code>PC（4070 Ti SUPER，有线 192.168.31.97）
+   │  Sunshine（HEVC NVENC，4K60，109 Mbps）
+   │  WiFi 6E
+   ▼
+三星 Z Flip5（无头改机，带散热风扇）
+   │  USB-C → HDMI（DP Alt Mode，3840×2160@60）
+   ▼
+酷开 75K6 Ultra（只当显示器）</code></pre>
+<p>几个硬条件，缺一条就达不到 4K60：</p>
+<ul>
+  <li><b>PC 必须走有线。</b>上行用 WiFi 会引入抖动，109 Mbps 的码率经不起；</li>
+  <li><b>手机必须 WiFi 6E。</b>电视的 WiFi 6 实测扛不住 109 Mbps，丢帧 75% 里有一部分是网络丢的；</li>
+  <li><b>电视的网口是百兆。</b>插网线反而会把 109 Mbps 卡死，所以电视只负责显示、不参与传输；</li>
+  <li><b>手机不需要 DeX。</b>Flip5 没有 DeX，但 USB-C 的 DP Alt Mode 能直接输出 4K60（系统里能看到"HDMI 屏幕 3840×2160@60"）。</li>
+</ul>
 <h2>第一天（12-05）：电视怎么调都不行</h2>
 <p>接上跑 4K，性能浮层给出第一组数：</p>
 <table>
