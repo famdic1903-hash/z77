@@ -27,6 +27,7 @@ const o = d.observer;
     <span>开始 {d.started}</span>
     <span>最后更新 {d.updated}</span>
     <span>第 {d.version} 版</span>
+    <span class="pageview">阅读 <span class="waline-pageview-count">—</span></span>
     {o && <span>观察者：{o.age ?? '—'} 岁 · {o.weight ?? ''} · {o.phase ?? ''} · {o.season ?? ''}</span>}
   </div>
 
