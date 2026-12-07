@@ -115,6 +115,7 @@ th { color: var(--muted); font-weight: 600; background: #f6f3ec; }
 .card h3 { margin: 0 0 0.25rem; font-size: 1.1rem; }
 .card .card-summary { color: var(--muted); font-size: 0.95rem; margin: 0.2rem 0 0.5rem; }
 .card .card-verdict { font-size: 0.9rem; }
+.card .card-meta { font-size: 0.8rem; color: var(--muted); margin-top: 0.45rem; }
 .group-title { font-size: 0.86rem; letter-spacing: 0.12em; color: var(--muted); margin: 2rem 0 0.3rem; text-transform: uppercase; }
 
 /* 当下结论 */

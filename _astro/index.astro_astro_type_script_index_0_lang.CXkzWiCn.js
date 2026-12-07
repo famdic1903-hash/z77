@@ -1,0 +1,1 @@
+import{r as e,t}from"./config.DLCaUgmW.js";t.serverURL&&e({serverURL:t.serverURL,update:!1});

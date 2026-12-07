@@ -1,0 +1,1 @@
+import{n as e,t}from"./config.DLCaUgmW.js";e({el:`#waline`,serverURL:t.serverURL,lang:t.lang,login:`disable`,requiredMeta:[`nick`],pageview:!0,comment:!0,dark:!1,search:!1,reaction:!1});
