@@ -40,6 +40,9 @@ const latest = (v: any[]) => (v && v.length ? v[v.length - 1] : null);
                   {v.claim}
                 </div>
               )}
+              <div class="card-meta">
+                阅读 <span class="waline-pageview-count" data-path={`/z77/research/${i.id}/`}>—</span>
+              </div>
             </a>
           );
         })}
@@ -47,3 +50,13 @@ const latest = (v: any[]) => (v && v.length ? v[v.length - 1] : null);
     );
   })}
 </Base>
+
+<script>
+  import { pageviewCount } from '@waline/client';
+  import { waline } from '../config';
+
+  // update: false —— 只读首页各文章的阅读数，刷新首页不计数
+  if (waline.serverURL) {
+    pageviewCount({ serverURL: waline.serverURL, update: false });
+  }
+</script>
