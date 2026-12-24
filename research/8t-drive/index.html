@@ -1,32 +1,32 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>换了个电源，8T 硬盘突然认不到了——复盘：PWDIS、1024 字节错位和三个最贵的坑 · z77</title><meta name="description" content="换电源后盘从系统里消失，第一反应是盘坏了。反过来，新电源按 ATX 规范在 SATA 第 3 脚供了 3.3V，触发企业盘的 PWDIS，盘被“关掉”。修好认盘后又要格式化——更深的错位还在后面：所有旧文件统一错位 1024 字节。按 12-18 → 12-25 的全过程复盘。"><meta name="google-site-verification" content="rDpj0O_58avH_nyo7EEuvbPNC4SI6H-q0qWflvL0Eyw"><link rel="canonical" href="https://famdic1903-hash.github.io/z77/research/8t-drive/"><link rel="alternate" type="application/rss+xml" title="z77 生活实验档案" href="/z77/rss.xml"><meta property="og:type" content="website"><meta property="og:title" content="换了个电源，8T 硬盘突然认不到了——复盘：PWDIS、1024 字节错位和三个最贵的坑 · z77"><meta property="og:description" content="换电源后盘从系统里消失，第一反应是盘坏了。反过来，新电源按 ATX 规范在 SATA 第 3 脚供了 3.3V，触发企业盘的 PWDIS，盘被“关掉”。修好认盘后又要格式化——更深的错位还在后面：所有旧文件统一错位 1024 字节。按 12-18 → 12-25 的全过程复盘。"><meta property="og:url" content="https://famdic1903-hash.github.io/z77/research/8t-drive/"><meta name="twitter:card" content="summary"><link rel="stylesheet" href="/z77/styles/global.css"><link rel="stylesheet" href="/z77/_astro/Waline.vwYoXT3E.css"></head><body><header class="site-header"><a class="brand" href="/z77/">z77</a><nav><a href="/z77/">研究</a><a href="/z77/method">方法</a><a href="/z77/data">数据</a><a href="/z77/about">关于</a></nav></header><main><p class="meta"><a href="/z77/">← 全部研究</a></p><h1>换了个电源，8T 硬盘突然认不到了——复盘：PWDIS、1024 字节错位和三个最贵的坑</h1><div class="meta"><span class="badge ongoing">进行中</span><span>开始 2026-11-14</span><span>最后更新 2026-12-25</span><span>第 2 版</span><span class="pageview">阅读 <span class="waline-pageview-count">—</span></span></div><div class="current hard"><div class="label">截至 2026-12-25 的看法 · 硬结论（客观、可复现） · 信心 中</div><div class="claim">最终 chkdsk F: 退出码 0、未发现问题、118,446 文件；但 chkdsk 与 fsutil 可用空间仍差 49.696 GiB，未闭环。</div><div class="t-basis">依据：最终复检记录；VSS/SVI/分页文件/45–55 GiB 单文件均已排除</div></div><h2>最反直觉的地方</h2>
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>换了个电源，8T 硬盘突然认不到了——复盘：PWDIS、1024 字节错位和三个最贵的坑 · z77</title><meta name="description" content="换电源后盘从系统里消失，第一反应是盘坏了。实际是新电源在 SATA 第 3 脚供了 3.3V、触发企业盘的 PWDIS。盘体健康，两个独立问题（PWDIS + 4096/4098 与全文件 -1024 错位）已修复，数据大部恢复、迁移收官；唯一未解释的是 chkdsk 与 fsutil 之间 49.697 GiB 的统计口径差（重启后复验仍在，不影响读写）。"><meta name="google-site-verification" content="rDpj0O_58avH_nyo7EEuvbPNC4SI6H-q0qWflvL0Eyw"><link rel="canonical" href="https://famdic1903-hash.github.io/z77/research/8t-drive/"><link rel="alternate" type="application/rss+xml" title="z77 生活实验档案" href="/z77/rss.xml"><meta property="og:type" content="website"><meta property="og:title" content="换了个电源，8T 硬盘突然认不到了——复盘：PWDIS、1024 字节错位和三个最贵的坑 · z77"><meta property="og:description" content="换电源后盘从系统里消失，第一反应是盘坏了。实际是新电源在 SATA 第 3 脚供了 3.3V、触发企业盘的 PWDIS。盘体健康，两个独立问题（PWDIS + 4096/4098 与全文件 -1024 错位）已修复，数据大部恢复、迁移收官；唯一未解释的是 chkdsk 与 fsutil 之间 49.697 GiB 的统计口径差（重启后复验仍在，不影响读写）。"><meta property="og:url" content="https://famdic1903-hash.github.io/z77/research/8t-drive/"><meta name="twitter:card" content="summary"><link rel="stylesheet" href="/z77/styles/global.css"><link rel="stylesheet" href="/z77/_astro/Waline.vwYoXT3E.css"></head><body><header class="site-header"><a class="brand" href="/z77/">z77</a><nav><a href="/z77/">研究</a><a href="/z77/method">方法</a><a href="/z77/data">数据</a><a href="/z77/about">关于</a></nav></header><main><p class="meta"><a href="/z77/">← 全部研究</a></p><h1>换了个电源，8T 硬盘突然认不到了——复盘：PWDIS、1024 字节错位和三个最贵的坑</h1><div class="meta"><span class="badge ongoing">进行中</span><span>开始 2026-11-14</span><span>最后更新 2026-12-25</span><span>第 3 版</span><span class="pageview">阅读 <span class="waline-pageview-count"></span></span></div><div class="current hard"><div class="label">截至 2026-12-25 的看法 · 硬结论（客观、可复现） · 信心 高</div><div class="claim">整件事的主结论不变：盘体健康；PWDIS 与 4096/4098 + 全文件 -1024 错位已修复；数据大部恢复、迁移收官。重启后再次只读复验：49.697 GiB 统计口径差仍稳定存在（chkdsk 2,232.458 GiB vs fsutil 2,282.155 GiB），排除临时句柄因素，属未解释的系统/工具统计口径差，不影响正常读写与 chkdsk 零报错。</div><div class="t-basis">依据：重启后 chkdsk F: 11.41 秒 / 120,052 文件 / 0 坏扇区 / 退出码 0；fsutil 可用 2,450,444,922,880 B</div></div><h2>最反直觉的地方</h2>
 <p>2026 年 11 月 14 日，把用了七八年的海韵 750W 换成爱国者星璨 1000W。换完开机，4T、6T 都在，<b>8T 不见了</b>。</p>
 <p>第一反应是盘坏了。查到最后：<b>不是盘坏，是新电源“太好”了。</b>新电源按 ATX 规范在 SATA 供电的第 3 脚供了 3.3V，触发了这块企业盘支持的一个功能——<b>PWDIS（Power Disable）</b>，盘直接保持“电源禁用”状态，不启动。旧电源那一代 SATA 线没有 3.3V，所以用了几年都没事。</p>
 <p>这个点就是整件事最绕的地方：<b>换电源把盘弄“消失”，第一反应一定是盘坏了，谁会想到是电源按新规范多供了一路电。</b></p>
 <h2>先看时间线</h2>
-<p>这盘的问题其实是<b>好几层</b>，时间跨度从 12-18 一直到 12-25，中间还推翻过一次自己的结论。先按真实日期排一遍。</p>
+<p>这盘的问题其实是<b>好几层</b>。从 11-14 换电源起算，集中排查与修复从 12-18 持续到 12-25，中间还推翻过一次自己的结论。按真实日期排一遍。</p>
 <table>
   <tr><th>时间</th><th>事件</th><th>关键结果</th></tr>
   <tr><td>11-14</td><td>换电源后 8T 在机箱 SATA 下认不到；4T、6T 正常</td><td>硬件/供电层没认到</td></tr>
   <tr><td>12-18 — 12-21</td><td>PWDIS 排查：换电源、换线；判断 3.3V PWDIS</td><td>大 4P Molex→SATA 后盘出现；SMART 健康；随后“需要格式化”</td></tr>
   <tr><td>12-21 20:31 — 22:10</td><td>只读诊断 + 第一轮修复：GPT/$MFT 备份、分区 4098、$Volume、chkdsk /f、ACL</td><td>F: 恢复可打开；JPG 24,728 中 14,001 可读；PNG 等大量损坏</td></tr>
   <tr><td>12-21 22:34 — 23:xx</td><td>检查 4 个打不开的 MP4；检查 found.000 其他视频</td><td>当时误判：4 个 MP4 的 mdat 是随机数据，只能找原始来源</td></tr>
-  <tr><td>12-22 00:44 — 00:48</td><td>用户确认旧视频此前能播；重新只读检查</td><td><b>关键突破：所有旧内容统一错位 1024 字节</b></td></tr>
+  <tr><td>12-22 00:44 — 00:48</td><td>我确认旧视频此前能播；重新只读检查</td><td><b>关键突破：所有旧内容统一错位 1024 字节</b></td></tr>
   <tr><td>12-22 07:49 — 13:36</td><td>图片 max-area 批量重修；视频 519 批量修；核对 found.000</td><td>图片 2,808 + 相片 88；视频 519/519；9,621 仍失败</td></tr>
-  <tr><td>12-22 15:01 — 15:33</td><td>Phase 2.7 保底拷贝到 K:\back（只读源 F:）</td><td>15,380 文件；356.391 GB / 331.915 GiB</td></tr>
+  <tr><td>12-22 15:01 — 15:33</td><td>Phase 2.7 保底拷贝到备份盘（只读源 F:）</td><td>15,380 文件；356.391 GB / 331.915 GiB</td></tr>
   <tr><td>12-22 21:08 — 21:19</td><td>Phase 4：解除只读；chkdsk F: /f；实盘验货</td><td>127,019 文件；删除 5,086 条孤立记录</td></tr>
-  <tr><td>12-23 — 12-25</td><td>4096/4098 MFT 对账、7,144 ext / 548 GiB 假缺口、3,861 死清单、删除、C 源迁移</td><td>最终 chkdsk exit 0；F: 可用 2,282.153694 GiB；C: 583.683945 GiB</td></tr>
+  <tr><td>12-23 — 12-25</td><td>4096/4098 MFT 对账、7,144 ext / 548 GiB 假缺口、3,861 死清单、删除、下载目录迁移</td><td>最终只读 chkdsk 退出码 0；重启后复验 120,052 文件</td></tr>
 </table>
 <h2>三层问题，不要混在一起</h2>
 <p>把“盘坏了”“文件坏了”“账本对不上”拆开，是这次复盘最重要的技术纠正。</p>
 <table>
   <tr><th>层</th><th>现象</th><th>根因</th><th>处理</th></tr>
   <tr><td>A 供电/PWDIS</td><td>8T 在 BIOS / 磁盘管理 / diskpart 不出现</td><td>SATA 3.3V PWDIS；新电源/旧线供电差异</td><td>大 4P（Molex）→ SATA 转接线；盘重新出现</td></tr>
-  <tr><td>B NTFS/偏移</td><td>“需要格式化”；旧视频、图片打不开；新拷入文件正常</td><td>分区起点 4096、真实 NTFS 引导 4098；$Volume 槽位 0；C7 传输错误；<b>全文件 -1024</b></td><td>只读诊断 → 备份 → 改分区起点 → 修 $Volume → chkdsk /f → 文件级 -1024 重建</td></tr>
+  <tr><td>B NTFS/偏移</td><td>“需要格式化”；旧视频、图片打不开；新拷入文件正常</td><td>分区起点 4096、真实 NTFS 引导 4098；$Volume 槽位 0；<b>全文件 -1024</b></td><td>只读诊断 → 备份 → 改分区起点 → 修 $Volume → chkdsk /f → 文件级 -1024 重建</td></tr>
   <tr><td>C 快照/账本</td><td>4096 final MFT 与 4098 live MFT 对不上，出现约 548 GiB“缺口”</td><td>时间/偏移不同的 MFT 快照 + 扩展记录</td><td>以 live MFT + 卷位图为准；逐条归类；最终 3,861 死清单</td></tr>
 </table>
 <p class="log-note">关键几何关系：<b>4098 − 4096 = 2 扇区 = 1024 字节。</b>旧 JPG 缺的头、旧 MP4 的 stco 统一差 1024，都指向这个差值——不能把它归因于“随机损坏”。</p>
 <h2>第一层：换电源后盘“消失”</h2>
-<p>换电源后，系统里只有 D: 和 E:；<code>diskpart</code> 的 <code>list disk</code> 里没有那块约 7452 GB 的盘；进 BIOS 也看不到。<b>这说明盘在硬件或供电层就没被认到，不是缺盘符。</b></p>
+<p>换电源后，系统里只有 D: 和 E:；<code>diskpart</code> 的 <code>list disk</code> 里没有那块约 7,452 GiB 的盘；进 BIOS 也看不到。<b>这说明盘在硬件或供电层就没被认到，不是缺盘符。</b></p>
 <p>型号 <b>WUS721208BLE604</b> 是西数 8T 企业级盘，支持 <b>PWDIS（Power Disable）</b>。SATA 供电 15 针里第 1–3 脚是 3.3V，第 3 脚就是 PWDIS 触发脚：上电时收到 3.3V，盘就保持“电源禁用”状态，不启动。</p>
 <ul>
   <li><b>新电源会触发它。</b>星璨 1000W 按新 ATX 规范提供 3.3V；</li>
@@ -34,13 +34,13 @@
   <li>时间点完全吻合：换电源之后才认不到。</li>
 </ul>
 <p>排除盘坏和线的问题：<b>硬盘盒（USB 供电不走 3.3V）能认、能读</b>，SMART 健康，05/C5/C6 全是 0；换数据线、换 SATA 口都不解决认不到。</p>
-<p>验证思路：<code>diskpart → list disk</code> 看有没有约 7452 GB 的盘（结果“没有”，硬件层就没认到）；进 BIOS 的存储/SATA 页面看（PWDIS 时 BIOS 也看不到）；胶带法——用胶带贴住 SATA 电源第 3 脚（或 1–3 脚）验证，但只适合临时验证，胶带可能被顶破导致短路。</p>
+<p>验证思路：<code>diskpart → list disk</code> 看有没有约 7,452 GiB 的盘（结果“没有”，硬件层就没认到）；进 BIOS 的存储/SATA 页面看（PWDIS 时 BIOS 也看不到）；胶带法——用胶带贴住 SATA 电源第 3 脚（或 1–3 脚）验证，但只适合临时验证，胶带可能被顶破导致短路。</p>
 <p class="log-note">一条容易犯的错：<b>不要用老电源的模组线</b>。海韵和爱国者的模组线针脚定义可能不同，混用会烧盘。</p>
-<p>长期方案是大 4P（Molex/IDE 4pin）→ SATA 15pin 转接线。大 4P 只有 5V 和 12V、没有 3.3V，PWDIS 不会被触发；可逆、不伤盘、不伤电源。2026-12-21 转接线到货装上，8T 被识别为 F: 盘：<b>WUS721208BLE604，7.28 TiB（7,452 GB），GPT，Healthy</b>。</p>
+<p>长期方案是大 4P（Molex/IDE 4pin）→ SATA 15pin 转接线。大 4P 只有 5V 和 12V、没有 3.3V，PWDIS 不会被触发；可逆、不伤盘、不伤电源。2026-12-21 转接线到货装上，8T 被识别为 F: 盘：<b>WUS721208BLE604，7.28 TiB（7,452 GiB），GPT，Healthy</b>。</p>
 <p class="log-note">补一句当时的心理：这个判断我先拿去让 Claude、GPT、Gemini 都确认了一遍，三个都说逻辑完美无缺。但我还是抱着<b>试试的心态</b>去买的线——毕竟所有证据都是间接的，万一不是 PWDIS，线就白买了。装上通电，F: 出来了，才算落地。</p>
 <h2>第二层：认到了，但要格式化</h2>
 <p>盘认出来之后，系统弹窗：<b>“需要格式化才能使用”</b>。F: 盘符在，但文件系统类型显示 <b>Unknown</b>，容量 0。</p>
-<p>这不是 PWDIS 造成的——是更早以前，硬盘盒或旧 SATA 线传输错误把元数据写坏了（C7 = 24,567）。只读诊断摸清了盘里的结构：</p>
+<p>这不是 PWDIS 造成的——推测与更早期的硬盘盒/旧 SATA 线链路异常（C7 = 24,567）或历史分区写入异常有关——因果要靠证据，这里只能列为推测。只读诊断摸清了盘里的结构：</p>
 <table>
   <tr><th>检查项</th><th>结果</th></tr>
   <tr><td>保护性 MBR / GPT 头</td><td>存在，GPT 头 CRC 与分区数组 CRC 校验通过</td></tr>
@@ -51,13 +51,13 @@
   <tr><td>$MFT / $MFTMirr</td><td>可读，记录 0/1/2 与预期一致</td></tr>
   <tr><td>$Volume 记录</td><td>MFT 起始后第 3 条槽位全 0；MFT 起始前一条位置有完好记录</td></tr>
 </table>
-<p>第一轮修复：备份 GPT 头尾（各 1 MB）和 $MFT（157.5 MB）→ 改分区起点 4096→4098 → 写回 $Volume 记录 3 → <code>chkdsk /f</code>（4.89 分钟）→ <code>icacls</code> 重建权限（136,999 成功、12 失败）。之后 F: 恢复可读写，9,968 条孤立记录进了 found.000。</p>
+<p>第一轮修复：备份 GPT 头尾（各 1 MB）和 $MFT（157.5 MB）→ 改分区起点 4096→4098 → 写回 $Volume 记录 3 → <code>chkdsk /f</code>（4.89 分钟）→ 用 icacls 给普通账户重建权限（136,999 成功、12 失败）。之后 F: 恢复可读写，9,968 条孤立记录进了 found.000。</p>
 <h2>第三层：统一错位 1024 字节</h2>
 <p>第一轮之后 F: 能打开了，但很多旧视频、旧图片还是坏的。12-21 晚上有 4 个 MP4 打不开，当时的结论是：<b>“mdat 是随机数据，只能找原始来源”</b>。</p>
-<p class="log-note">这个判断是<b>错的</b>。12-22 00:44，用户确认这些视频之前能播，重新只读检查——<b>所有旧内容都统一错位了 1024 字节</b>。MP4 的 stco（块偏移表）全部 -1024 后正好对齐；旧 JPG 缺的头也是 1024。不是随机坏道，是统一偏移。</p>
+<p class="log-note">这个判断是<b>错的</b>。12-22 00:44，我确认这些视频之前能播，重新只读检查——<b>所有旧内容都统一错位了 1024 字节</b>。MP4 的 stco（块偏移表）全部 -1024 后正好对齐；旧 JPG 缺的头也是 1024。不是随机坏道，是统一偏移。</p>
 <p>这个发现的直接后果：4 个被判“只能找原始来源”的 MP4 是可修的；最终 <b>519/519 个视频</b>用 moov/stco 反推 -1024、重建头，ffmpeg 验证全部修好。当时被标为“可修但未处理”的 found.000 1,730 个视频，也来自同一个偏移。</p>
 <h3>图片怎么修</h3>
-<p>第一版图片修复取“第一个可解码”，结果大量只取到内嵌缩略图（用户看到的“只有缩略图”就是这个）。改成“<b>所有候选中取面积最大</b>”后恢复主图：</p>
+<p>第一版图片修复取“第一个可解码”，结果大量只取到内嵌缩略图（我看到的“只有缩略图”就是这个）。改成“<b>所有候选中取面积最大</b>”后恢复主图：</p>
 <table>
   <tr><th>类型</th><th>结果</th></tr>
   <tr><td>图片（max-area 重修）</td><td><b>2,808 张</b>（1,732 张缩略图→主图；1,076 张原打不开→可打开）</td></tr>
@@ -65,19 +65,28 @@
   <tr><td>仍失败</td><td><b>9,621 张</b>；其中 101 张缺整段头</td></tr>
   <tr><td>视频</td><td>519/519；每个开头约 1 秒受损</td></tr>
 </table>
-<p>第一轮（12-21）的账是：JPG 24,728 中 14,001 可读、10,697 失败；PNG 6,807 中 203 可读、6,604 失败；GIF/BMP/WebP 基本全坏；相机 RAW 657/657 正常。新修的 2,808 张是第二轮从“打不开/只有缩略图”里捞回来的。</p>
+<p>第一轮（12-21）的账是：JPG 共 24,728 张——14,001 可读、10,697 失败、<b>30 张是 0 字节文件</b>（三项加起来 24,728）；PNG 6,807 中 203 可读、6,604 失败；GIF/BMP/WebP 基本全坏；相机 RAW 657/657 正常。新修的 2,808 张是第二轮从“打不开/只有缩略图”里捞回来的。</p>
+<h2>收官与补救</h2>
+<p>最终确认清理的坏文件共 <b>3,866 个 / 1,784.116 GiB</b>：脚本删除 3,861 个（1,744.660 GiB）+ 手动试播确认不可播删除 5 个（39.456 GiB）。另有 found.000 4,748 个文件（170.628 GiB）清除。</p>
+<p>三项防误杀与抢救战果：</p>
+<ul>
+  <li><b>403 个文件免于误删</b>：只靠后缀判断会误杀——魔数复验发现 403 个只是后缀写错（其中 394 个实际是 PNG，却叫 .jpg）；</li>
+  <li><b>28 个视频（2.384 GiB）修好</b>：从备份原子替换；</li>
+  <li><b>3 个完整可播大视频（18.996 GiB）捞回</b>：底层只读提取。</li>
+</ul>
 <h2>数字账本</h2>
 <table>
   <tr><th>项目</th><th>数值</th></tr>
-  <tr><td>盘体</td><td>WD WUS721208BLE604（8TB）；8,001,559,719,936 B ≈ 7,452.033 GiB；GPT / NTFS</td></tr>
+  <tr><td>盘体</td><td>WD WUS721208BLE604（8TB）；8,001,559,719,936 B ≈ 7.28 TiB / 7,452 GiB；GPT / NTFS</td></tr>
   <tr><td>SMART</td><td>05/C5/C6=0；C7=24,567；当前 4,493 小时、37°C、读错误 0、Wear 0、Healthy</td></tr>
   <tr><td>几何 / 错位</td><td>分区起点 4096；真实 NTFS 引导 4098；差值 2 扇区 = 1024 B；$Volume 槽位 0</td></tr>
   <tr><td>K:\back 保底</td><td>15,380 文件；356.391 GB / 331.915 GiB；K 余 81.102 GiB</td></tr>
-  <tr><td>最终死清单</td><td>3,861 文件 / 1,744.660 GiB</td></tr>
+  <tr><td>最终坏文件</td><td>3,866 个 / 1,784.116 GiB（脚本 3,861 + 手动 5）</td></tr>
   <tr><td>found.000 最终</td><td>4,748 文件 / 555 目录 / 170.628 GiB；已删除</td></tr>
-  <tr><td>最终复检</td><td>chkdsk 退出码 0、未发现问题；118,446 文件；F: 可用 2,282.153694 GiB；C: 可用 583.683945 GiB</td></tr>
-  <tr><td>C:\迅雷下载 迁移</td><td>1,610 文件 / 57 子目录 / 358.514721 GiB；复制到 F 后删除 C 源</td></tr>
+  <tr><td>下载目录迁移</td><td>1,610 文件 / 57 子目录 / 358.514721 GiB（逻辑大小）；F: 可用实际少 319.063 GiB，差 39.452 GiB，正好等于复制期间手动删除的 5 个 39.456 GiB 不可播视频——已对账闭环</td></tr>
+  <tr><td>最终复检</td><td>只读 chkdsk 退出码 0、未发现问题；120,052 文件；chkdsk 可用 2,232.458 GiB vs fsutil 2,282.155 GiB，差 49.697 GiB（未解释）</td></tr>
 </table>
+<p class="log-note">C 盘删除源目录后实际释放 340.763 GiB，比逻辑 358.515 GiB 少 17.752 GiB——<b>这是正常现象</b>：C 盘存在 5 个 VSS 卷影副本或未下完的稀疏占位文件，逻辑大小不等于实际回收。</p>
 <h2>我自己干出来的坑</h2>
 <p>这一节不写盘体故障、线缆故障这些外部因素，只写判断和操作造成的坑。</p>
 <table>
@@ -85,27 +94,19 @@
   <tr><td>1</td><td>把可修的 1024 错位误判为“mdat 随机、不可恢复”</td><td>12-21 判 4 个 MP4 只能找原始来源；12-22 发现 -1024，519/519 修好</td><td>先测所有统一偏移候选；不把“看起来乱”当“没规律”</td></tr>
   <tr><td>2</td><td><b>没有整盘镜像就在活盘写元数据</b></td><td>只备份 GPT/$MFT 就改分区、写 $Volume、跑 chkdsk /f</td><td>任何写操作前先做整盘只读镜像/克隆并校验</td></tr>
   <tr><td>3</td><td>把时间相邻当因果：怀疑 1024 错位是改分区起点造成的</td><td>12-22 00:45 怀疑过自己；后来证实错位本来就在</td><td>因果要靠基线、镜像或可重复实验证明</td></tr>
-  <tr><td>4</td><td>图像修复第一版取“第一个可解码”，得到缩略图</td><td>用户看到“只有缩略图”</td><td>候选必须比较尺寸/面积，不拿第一个成功</td></tr>
+  <tr><td>4</td><td>图像修复第一版取“第一个可解码”，得到缩略图</td><td>我看到的“只有缩略图”就是这个</td><td>候选必须比较尺寸/面积，不拿第一个成功</td></tr>
   <tr><td>5</td><td>把 147 个缺 moov 的视频归入“可重封装”</td><td>ffmpeg 全部失败（0/147）</td><td>“有视频流”不等于“可 remux”</td></tr>
   <tr><td>6</td><td>MFT 快照/偏移混用，造出约 548 GiB 假缺口</td><td>一度以为大面积丢失</td><td>快照必须记录时间、偏移、哈希</td></tr>
   <tr><td>7</td><td>最终死清单出现 1 个重复</td><td>1 个已修好的文件又进死清单；后来剔除</td><td>删除前做路径集合交集</td></tr>
   <tr><td>8</td><td>批量预览没有单文件隔离</td><td>29 张微损图里 1 张触发进程失败</td><td>单文件子进程/超时；失败分类</td></tr>
-  <tr><td>9</td><td>chkdsk /spotfix 被占用改 /f，留下空间口径差</td><td>最终差 49.696 GiB</td><td>不要用强制卸卷掩盖问题；空间差单列</td></tr>
-  <tr><td>10</td><td>空间账本多次对不上</td><td>迁移逻辑与实际释放不一致</td><td>逻辑大小 ≠ 实际可用变化</td></tr>
+  <tr><td>9</td><td><b>把在线挂载态的统计口径差误判为 /f 没修好</b></td><td>跑 /f 前就存在约 50 GiB 差额（当时报卷位图错）；/f 卸载卷时已把卷位图修平（可用 2,601.42 GiB，与 fsutil 对齐），但重新挂载后在线只读 chkdsk 仍有口径差，重启后仍差 49.697 GiB</td><td>不要把在线挂载态的统计口径差误判为 /f 没修好；重启释放句柄后再复验</td></tr>
+  <tr><td>10</td><td><b>逻辑大小与实际可用变化对不上</b></td><td>复制窗口内并发手动删除文件 + 系统卷影/稀疏文件，会导致逻辑大小 ≠ 盘面可用空间净变化；本次 39.452 GiB 差额已由 5 个手动删除的 39.456 GiB 文件解释</td><td>对账必须把并发改动算进去；逻辑字节、分配字节、VSS 分开说</td></tr>
 </table>
-<h3>三个最贵的坑</h3>
-<p><b>一、误判“不可救”。</b>只看 mdat 里没有正常 H.264 起始码、零字节占比异常，就推断视频数据“随机化”。后来发现所有文件的索引/内容都统一 -1024，不是随机的，moov/stco 恰好能反推。代价是信任和时间，不是数据——数据本来还在。</p>
-<p><b>二、活盘写得太早。</b>只备份 GPT 和 $MFT 就改分区表、写 $Volume、跑 chkdsk /f；虽然 GPT/$MFT 备份救了后续诊断，但没有整盘镜像。操作顺序应该是先镜像/克隆，再在副本上验证，最后才动原盘。</p>
-<p><b>三、用不同时间的 MFT 快照推断数据丢失。</b>4096 final 快照和 4098 live MFT 对比出 7,144 条扩展记录、约 548 GiB 的“缺口”，很容易误判成大量文件没了。后来用 live MFT/位图逐条归类，确认是扩展记录/快照口径差；不是数据丢失。</p>
 <h2>还没闭环的</h2>
-<p>主体是成功的：盘体健康，F: 恢复 NTFS，519 视频、2,808 主图 + 88 相片恢复，最终 3,861 个确认坏文件和 4,748 个 found.000 文件被清除，chkdsk F: 退出码 0。</p>
-<p>但“完全干净”还不成立：</p>
-<ul>
-  <li><b>F: 的 chkdsk/fsutil 仍差 49.696 GiB</b>——VSS（F: 无）、SVI（0）、分页文件（F: 只有 2 GiB）、45–55 GiB 单文件（0）都已排除；最可能是仍被进程持有的打开句柄或卷位图时序；</li>
-  <li>C: 源删除后实际释放比逻辑少 17.752 GiB；</li>
-  <li>F: 接收 C 源后实际少 319.063 GiB 而非 358.515 GiB。</li>
-</ul>
-<p>如果只留一句话：<b>这次最大的损失不是坏道，而是“过早下结论 + 在活盘上写 + 用不同时间的快照下结论”。</b>盘体是健康的，数据的大部分也可恢复；真正要修的是取证顺序和账本纪律。</p>
+<p>主体是成功的：盘体健康，F: 恢复 NTFS，519 视频、2,808 主图 + 88 相片恢复，最终 3,866 个确认坏文件和 4,748 个 found.000 文件被清除，只读 chkdsk 退出码 0、零报错、零坏扇区。</p>
+<p><b>仍未解释的只有一项</b>：F: 的 chkdsk 与 fsutil 可用空间仍差 <b>49.697 GiB</b>（chkdsk 2,232.458 GiB vs fsutil 2,282.155 GiB）。重启后再次只读复验仍稳定存在，排除临时句柄因素；VSS（F: 无）、SVI（0）、分页文件（F: 根目录仅有一个 2 GiB 未启用的历史残留 pagefile.sys，F: 未开启虚拟内存）、45–55 GiB 单文件（0）都已排除。属于未解释的系统/工具统计口径差，不影响正常读写与 chkdsk 零报错。</p>
+<p>另外两笔账：下载目录迁移少扣 39.452 GiB 已完全对平（对应 5 个手动删除的 39.456 GiB 文件）；C 盘删源后少释放 17.752 GiB，属 VSS 卷影副本/稀疏占位导致的正常回收差。</p>
+<p><b>其余都跑通了。</b>如果只留一句话：这次最大的损失不是坏道，而是“过早下结论 + 在活盘上写 + 用不同时间的快照下结论”。盘体是健康的，数据的大部分也可恢复；真正要修的是取证顺序和账本纪律。</p>
 <h2>操作护栏</h2>
 <ul>
   <li><b>止血优先。</b>能只读就不写；任何写操作前先做整盘只读镜像/克隆并校验哈希；GPT/$MFT 备份不是数据备份；</li>
@@ -117,5 +118,5 @@
   <li><b>空间是另一本账。</b>逻辑字节、分配字节、VSS/SVI/分页文件、系统保留、打开句柄、卷位图分开说；</li>
   <li><b>最终复检不能只看 chkdsk 退出码。</b>还要看 fsutil 可用空间、文件数、关键目录。</li>
 </ul>
-<p class="meta">本文据 2026-12-25《8T硬盘修复_全过程复盘总结_v1.docx》更新，按真实时间线重排（11-14 换电源 → 12-18—21 PWDIS → 12-21 第一轮修复 → 12-22 发现统一 -1024 → 12-22—25 深挖收官）。命令来源见原报告；本文只做归纳。</p>
-<section><h2>结论变迁</h2><p class="meta">只追加，不覆盖。改主意本身也是数据。</p><ul class="timeline"><li class="hard"><div class="t-date">2026-12-25<span class="tag">硬结论</span><span class="tag">信心 高</span></div><div class="t-claim">盘体没坏；8T 是两个独立问题叠加——供电的 PWDIS/3.3V，以及分区起点 4096/4098 与文件内容统一错位 1024 字节。</div><div class="t-basis">依据：SMART 05/C5/C6=0、C7=24,567；4P Molex→SATA 后盘出现；4098−4096=2 扇区=1024 字节；旧 JPG 缺的头、旧 MP4 的 stco 统一差 1024</div></li><li class="hard"><div class="t-date">2026-12-25<span class="tag">硬结论</span><span class="tag">信心 高</span></div><div class="t-claim">所有旧文件的内容统一错位 1024 字节，不是随机坏道。视频 519/519 用 moov/stco 反推 -1024 后重建头修好；图片用“候选解码取最大”修好 2,808 张，另相片 88 张。</div><div class="t-basis">依据：12-22 00:44 突破：MP4 stco 全部 -1024 对齐；ffmpeg 验证；9,621 张仍失败</div></li><li class="hard"><div class="t-date">2026-12-25<span class="tag">硬结论</span><span class="tag">信心 中</span></div><div class="t-claim">最终 chkdsk F: 退出码 0、未发现问题、118,446 文件；但 chkdsk 与 fsutil 可用空间仍差 49.696 GiB，未闭环。</div><div class="t-basis">依据：最终复检记录；VSS/SVI/分页文件/45–55 GiB 单文件均已排除</div></li></ul></section><section><h2>还没答案的问题</h2><ul class="openq"><li>49.696 GiB 的空间口径差是什么？<div class="why">为什么可能一直没有答案：已排除 VSS/SVI/分页文件/大单文件，最可能是仍被进程持有的打开句柄或卷位图时序，未闭环。</div></li><li>C:\迅雷下载 迁移后的空间账为什么对不上？<div class="why">为什么可能一直没有答案：逻辑 358.515 GiB，F: 实际少 319.063 GiB；删源后 C: 只增 340.762 GiB，均未完全解释。</div></li></ul></section><section><h2>讨论</h2><p class="meta">不用注册，填个昵称就能留言。广告和人身攻击会删。</p><div id="waline"></div><script type="module" src="/z77/_astro/Waline.astro_astro_type_script_index_0_lang.DdTmauwL.js"></script></section></main><footer class="site-footer"><p>邮箱：<a href="mailto:famdic1903@gmail.com">famdic1903@gmail.com</a>· <a href="https://github.com/famdic1903-hash/z77">GitHub</a>· 全站纯静态，可随时打包复活</p><p>这里的研究都是单样本、主观评分、随时可能被推翻。引用请连同日期一起引。</p></footer></body></html>
+<p class="meta">本文据 2026-12-25《8T硬盘修复_全过程复盘总结_v1.docx》及重启后只读复验更新，按真实时间线重排（11-14 换电源 → 12-18—21 PWDIS → 12-21 第一轮修复 → 12-22 发现统一 -1024 → 12-22—25 深挖收官）。命令来源见原报告；本文只做归纳。</p>
+<section><h2>结论变迁</h2><p class="meta">只追加，不覆盖。改主意本身也是数据。</p><ul class="timeline"><li class="hard"><div class="t-date">2026-12-25<span class="tag">硬结论</span><span class="tag">信心 高</span></div><div class="t-claim">盘体没坏；8T 是两个独立问题叠加——供电的 PWDIS/3.3V，以及分区起点 4096/4098 与文件内容统一错位 1024 字节。</div><div class="t-basis">依据：SMART 05/C5/C6=0、C7=24,567；4P Molex→SATA 后盘出现；4098−4096=2 扇区=1024 字节；旧 JPG 缺的头、旧 MP4 的 stco 统一差 1024</div></li><li class="hard"><div class="t-date">2026-12-25<span class="tag">硬结论</span><span class="tag">信心 高</span></div><div class="t-claim">所有旧文件的内容统一错位 1024 字节，不是随机坏道。视频 519/519 用 moov/stco 反推 -1024 后重建头修好；图片用“候选解码取最大”修好 2,808 张，另相片 88 张。</div><div class="t-basis">依据：12-22 00:44 突破：MP4 stco 全部 -1024 对齐；ffmpeg 验证；9,621 张仍失败</div></li><li class="hard"><div class="t-date">2026-12-25<span class="tag">硬结论</span><span class="tag">信心 中</span></div><div class="t-claim">最终 chkdsk F: 退出码 0、未发现问题、118,446 文件；但 chkdsk 与 fsutil 可用空间仍差 49.696 GiB，未闭环。</div><div class="t-basis">依据：最终复检记录；VSS/SVI/分页文件/45–55 GiB 单文件均已排除</div></li><li class="hard"><div class="t-date">2026-12-25<span class="tag">硬结论</span><span class="tag">信心 高</span></div><div class="t-claim">整件事的主结论不变：盘体健康；PWDIS 与 4096/4098 + 全文件 -1024 错位已修复；数据大部恢复、迁移收官。重启后再次只读复验：49.697 GiB 统计口径差仍稳定存在（chkdsk 2,232.458 GiB vs fsutil 2,282.155 GiB），排除临时句柄因素，属未解释的系统/工具统计口径差，不影响正常读写与 chkdsk 零报错。</div><div class="t-basis">依据：重启后 chkdsk F: 11.41 秒 / 120,052 文件 / 0 坏扇区 / 退出码 0；fsutil 可用 2,450,444,922,880 B</div></li></ul></section><section><h2>还没答案的问题</h2><ul class="openq"><li>49.697 GiB 的统计口径差从哪来？<div class="why">为什么可能一直没有答案：重启后再次只读复验仍稳定存在（chkdsk 2,232.458 GiB vs fsutil 2,282.155 GiB），已排除临时句柄因素；属于未解释的系统/工具统计口径差，不影响正常读写与 chkdsk 零报错。</div></li><li>损坏的 JPG 和 PNG 还有没有专业工具能救？<div class="why">为什么可能一直没有答案：只试过补头、旋转重建、max-area 候选解码等办法，没上更贵的专业恢复工具。</div></li></ul></section><section><h2>讨论</h2><p class="meta">不用注册，填个昵称就能留言。广告和人身攻击会删。</p><div id="waline"></div><script type="module" src="/z77/_astro/Waline.astro_astro_type_script_index_0_lang.DdTmauwL.js"></script></section></main><footer class="site-footer"><p>邮箱：<a href="mailto:famdic1903@gmail.com">famdic1903@gmail.com</a>· <a href="https://github.com/famdic1903-hash/z77">GitHub</a>· 全站纯静态，可随时打包复活</p><p>这里的研究都是单样本、主观评分、随时可能被推翻。引用请连同日期一起引。</p></footer></body></html>
