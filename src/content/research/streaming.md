@@ -1,11 +1,11 @@
 ---
 title: 电视串流失败之后：一台无头手机怎么救回来的
-summary: 第一天在电视上折腾到 27 帧，第二天换无头手机，从 46 帧爬到 60 帧。最后进游戏实测 14 分钟：平均 60.31 帧、零丢帧、AV1 + HDR。中间推翻了自己两个结论。
-status: frozen
+summary: 第一天在电视上折腾到 27 帧，第二天换无头手机，从 46 帧爬到 60 帧。12-26 又升级到 Apollo + Artemis，4K60 游戏实测解码 6.19 ms、平均 57.87 帧、零丢帧——把骁龙 8 Gen 2 的超低延迟硬解打开了。
+status: ongoing
 started: 2026-12-05
-updated: 2026-12-06
-version: 5
-tags: [串流, Sunshine, Moonlight, 无头手机, AV1, HDR, 硬件, 实录]
+updated: 2026-12-26
+version: 6
+tags: [串流, Sunshine, Moonlight, Apollo, Artemis, 无头手机, AV1, HEVC, HDR, 硬件, 实录]
 verdicts:
   - date: 2026-12-05
     type: hard
@@ -32,11 +32,18 @@ verdicts:
     confidence: 高
     claim: 游戏场景 14 分钟实测：平均 60.31 帧、41/42 个样本 ≥59 帧、丢帧 0%、网络延迟平均 3.1 ms。
     basis: 浮层 OCR 连续采样 42 次
+  - date: 2026-12-26
+    type: hard
+    confidence: 高
+    claim: 升级 Apollo v0.4.6 + Artemis、开启骁龙超低延迟硬解后，4K60 游戏实测平均解码 6.19 ms（最低 5.39 / 最高 7.48），18 组采样零丢帧（0.00%）；主机 4.82 ms + 网络 3.39 ms + 解码 6.19 ms 三项相加约 14.40 ms，低于 60Hz 一帧 16.67 ms。
+    basis: 12-26 23:22:31–23:25:43 每 10 秒 1 张共 18 组浮层采样；解码器 c2.qti.hevc.decoder.low_latency；平均帧率 57.87（峰值 60.22）
 openQuestions:
   - q: 瑞昱 8R710 的 4K HEVC 解码能力到底如何？
     why: 没查芯片规格，也没单独验证，直接换方案绕过去了。欢迎查过的人留言。
   - q: 用虚拟显示器能不能跑 120Hz？
     why: 主机显示器不上报 120Hz，虚拟显示器也许能绕开，但没测；显卡跑不满 120 帧，测了也没意义。
+  - q: 虚拟显示器 + 真 HDR 什么时候能一起打通？
+    why: "10-bit HEVC 管线已通（Client dynamicRange: 1），但主机仍复制 SDR 物理主屏（Display is HDR: false）；双实体屏 + 虚拟屏拓扑配置还没做。"
 ---
 
 <h2>起点</h2>
@@ -237,6 +244,90 @@ openQuestions:
 
 <p>这是整件事唯一一次"连续跑"的数据，比单次截图可靠。4K60 在这一套硬件上是站得住的。</p>
 
+<h2>2026-12-26：Sunshine + Moonlight → Apollo + Artemis</h2>
+
+<p>12-06 这套已经稳定：4K60、零丢帧。但骁龙 8 Gen 2 还有一项能力没用上——高通给 8 Gen 2 / 8 Gen 3 / 8 Elite 准备的「超低延迟硬解」。原版 Moonlight 没有这个开关，换到 Apollo（服务端 v0.4.6）+ Artemis（客户端，com.limelight.noir）之后才有。</p>
+
+<p>接收端还是那台美版三星 Z Flip5（SM-F731U，骁龙 8 Gen 2），这次加上了 Projectivy Launcher，界面像个原生电视盒子；书房 PC 日常还是双实体屏扩展布局（含 Redmi 27 NU）。目标是：把 4K60 的解码压到最低，同时为后面的虚拟显示器 + 真 HDR 铺路。</p>
+
+<h3>服务端与客户端改了什么</h3>
+
+<p><b>PC 端 Apollo v0.4.6</b></p>
+
+<ul>
+  <li>初始化 Web 管理后台（https://localhost:47990）的账号密码与 PIN 配对，状态文件是 sunshine_state.json；</li>
+  <li>原配置备份到 <code>apollo_upgrade_backup\apollo_config_bak\</code>；</li>
+  <li>sunshine.conf：<code>locale = zh</code>，新增 <code>min_fps_factor = 1</code>；</li>
+  <li>apps.json：Desktop 项预埋 <code>"virtual-display": true</code>，为后续虚拟屏自动切换铺路；</li>
+  <li>桌面建了「开启Apollo」「Apollo管理后台」快捷方式；</li>
+  <li><b>留后路</b>：原版 Sunshine 保持手动停止，Flip5 上的原版 Moonlight 暂不卸载——等 HDR 彻底调稳再清理。</li>
+</ul>
+
+<p><b>客户端 Artemis 参数</b></p>
+
+<table>
+  <tr><th>设置项</th><th>初始默认</th><th>调优后</th><th>说明</th></tr>
+  <tr><td>视频分辨率</td><td>720p</td><td>4K（3840×2160）</td><td>像素量翻 9 倍</td></tr>
+  <tr><td>解锁所有可用帧数</td><td>OFF</td><td>ON</td><td>解锁 60/90/120 FPS</td></tr>
+  <tr><td>视频帧数</td><td>60 FPS</td><td>60 FPS</td><td>匹配客厅电视的 4K60</td></tr>
+  <tr><td>视频码率</td><td>80.0 Mbps</td><td>106.5 Mbps</td><td>满足高动态 4K 画面</td></tr>
+  <tr><td>超低延迟（实验性）</td><td>OFF</td><td>ON</td><td>针对骁龙 8 Gen 2 / 8 Gen 3 / 8 Elite 的低延迟硬解</td></tr>
+  <tr><td>启用 HDR（实验性）</td><td>OFF</td><td>ON</td><td>10-bit 管线已打通</td></tr>
+  <tr><td>启用性能信息</td><td>OFF</td><td>ON</td><td>左上角实时浮层监控</td></tr>
+  <tr><td>使用虚拟显示器</td><td>OFF</td><td>OFF（暂缓）</td><td>本次不动书房物理双屏布局</td></tr>
+</table>
+
+<h3>实测对比（历史基线与本次三阶段）</h3>
+
+<table>
+  <tr><th>测试阶段</th><th>分辨率与场景</th><th>实测帧率</th><th>平均解码时间</th><th>平均网络延迟（抖动）</th><th>主机处理延迟</th><th>网络丢帧</th></tr>
+  <tr><td>改造前：原版 Moonlight</td><td>历史基线</td><td>—</td><td><b>14.31 ms</b></td><td>—</td><td>—</td><td>—</td></tr>
+  <tr><td>Artemis 默认参数</td><td>720p 静态桌面（超低延迟关）</td><td>20.22 FPS</td><td>10.74 ms</td><td>4 ms（1 ms）</td><td>1.4 ms</td><td>0.00%</td></tr>
+  <tr><td>Artemis 调优后（静态）</td><td>4K 10-bit 静态桌面（超低延迟开）</td><td>17.98 FPS</td><td>9.73 ms</td><td>3 ms（0 ms）</td><td>3.0 ms</td><td>0.00%</td></tr>
+  <tr><td><b>Artemis 4K60 游戏实战</b></td><td><b>4K 10-bit 动态游戏</b>（18 组 10 秒间隔，23:22:31–23:25:43）</td><td><b>平均 57.87 FPS（峰值 60.22）</b></td><td><b>6.19 ms（最低 5.39 / 最高 7.48）</b></td><td><b>3.39 ms（抖动 1.06 ms）</b></td><td><b>4.82 ms</b></td><td><b>0.00%（全程零丢帧）</b></td></tr>
+</table>
+
+<p class="log-note">读表说明：① 原版 Moonlight 的 14.31 ms 来自 12-06 的 AV1 测试，和现在的 HEVC / Artemis 不是同条件对照，只作历史参照；② 720p 默认那组来自 12-26 23:08 的延迟报告；③ 4K 静态那组来自 12-26 23:17 的测试截图 artemis_latency_tuned.png 与对应时段的 Apollo sunshine.log；④ 编码器是 hevc_nvenc（HEVC P1 async 10-bit two-pass rfi，Color depth: 10-bit），解码器是 c2.qti.hevc.decoder.low_latency。</p>
+
+<h3>18 组游戏采样说了什么</h3>
+
+<p>23:22:31 到 23:25:43，每 10 秒一张浮层截图，共 18 组，设置是 4K、HEVC + 低延迟解码器：</p>
+
+<ul>
+  <li>帧率：平均 57.87 FPS，峰值 60.22；18 组里 17 组都在 60 附近，去掉第 9 组后其余 17 组平均 59.24 FPS；</li>
+  <li>第 9 组 34.47 FPS、带宽同步掉到 5.52 MB/s——是过场/低变化画面在按需降频，下一组马上回到 60.07 FPS；</li>
+  <li>平均解码 6.19 ms（最低 5.39 / 最高 7.48）；</li>
+  <li>平均网络延迟 3.39 ms（平均抖动 1.06 ms）；</li>
+  <li>主机处理延迟平均 4.82 ms；</li>
+  <li>丢帧：每张都是 0.00%；</li>
+  <li>带宽：高动态画面的采样值在 10.17–12.38 MB/s，约 81.4–99.0 Mbps。</li>
+</ul>
+
+<p><b>同比看，解码耗时接近腰斩：</b>从原版 Moonlight 的 14.31 ms 降到 4K60 满帧下的 6.19 ms（最好 5.39）。分辨率从 720p 拉到 4K、还上了 10-bit，开了高通超低延迟后解码反而更快——不是手机变强了，是硬件本来就能做、之前没被打开。</p>
+
+<p><b>三段相加：</b>主机编码 4.82 ms + 网络 3.39 ms + 客户端解码 6.19 ms ≈ <b>14.40 ms</b>，低于 60Hz 单帧 16.67 ms。手柄操作很跟手。需要说明：这是三项平均值相加，不含显示输出与手柄输入本身的延迟，不等于标准的输入到显示总延迟。</p>
+
+<h3>折腾中顺带搞清的 4 件事</h3>
+
+<p><b>1. 为什么静止桌面只有 ~18–20 FPS？</b><br>
+不是配置失效或卡顿。Windows 底层的 DXGI Desktop Duplication 只在画面像素变化时才输出新帧；静止网页/输入框的场景下，编码端按需降频省算力和带宽，<code>min_fps_factor = 1</code> 已经到官方可调极限。测真实延迟得在视频或游戏等动态画面下看。</p>
+
+<p><b>2. 10-bit 管线通了，为什么还不是真 HDR？</b><br>
+Apollo 日志里已经有 <code>Client dynamicRange: 1</code>，也成功创建了 10-bit HEVC 编码器；但 <code>Display is HDR: false</code>——现在复制的还是书房的 SDR 物理主屏，还没切到支持 HDR 的虚拟显示器。</p>
+
+<p><b>3. 双实体屏 PC 用虚拟显示器，别按 Win + P。</b><br>
+单屏电脑接上虚拟屏可以 Win + P 选「仅第二屏幕」；双实体屏接上虚拟屏后会变成 3 块屏，Win + P 只会切到第二块物理屏。正确做法：第一次连上虚拟屏后，在 Windows「显示设置」里把虚拟屏（屏幕 3）设为 4K60 + 开 HDR，再把两块物理屏分别设为「断开此显示器的连接」。设一次后 Windows 会记住拓扑：之后串流自动熄掉书房双屏，退出自动恢复。</p>
+
+<p><b>4. 手机改盒子能不能刷原生电视系统？</b><br>
+美版 SM-F731U 的 Bootloader 锁死，也没有成熟的 Android TV ROM；强刷会丢掉骁龙 8 Gen 2 的硬件低延迟解码和 HDMI 驱动。现在 Flip5 + Projectivy Launcher + Artemis 这套界面体验已经接近原生电视，4K60 解码算力还明显领先市面上大多数原生电视盒子。</p>
+
+<h3>后续待办</h3>
+
+<ul>
+  <li>择日完成「双实体屏 + Apollo 虚拟屏 + Win10 真 HDR」的一次性拓扑配置；</li>
+  <li>真 HDR 稳定后，彻底卸载 PC 端原版 Sunshine 和 Flip5 端原版 Moonlight 及旧脚本。</li>
+</ul>
+
 <h2>纠正记录：我推翻了自己两条</h2>
 
 <table>
@@ -249,29 +340,33 @@ openQuestions:
 
 <p class="log-note">这四条都是同一天内推翻的。教训很直接：<b>看到一次"60 帧"，不等于这个状态下能稳定 60 帧</b>——当时屏幕上正好有滚动内容，就把它当成了静态基线。</p>
 
-<h2>最终配置（可直接照抄）</h2>
+<h2>配置留档</h2>
 
-<h3>手机端 Moonlight</h3>
+<h3>现在（2026-12-26）：Apollo + Artemis</h3>
 
 <table>
   <tr><th>项</th><th>值</th></tr>
-  <tr><td>视频分辨率</td><td>4K（3840×2160）</td></tr>
-  <tr><td>视频帧数</td><td>120 FPS（配合「解锁所有可用帧数」）</td></tr>
-  <tr><td>视频码率</td><td>150 Mbps（滑块上限）</td></tr>
-  <tr><td>视频帧速调节</td><td>优先最低延迟</td></tr>
-  <tr><td>编解码器</td><td>首选 AV1（实验性）</td></tr>
-  <tr><td>启用 HDR</td><td>开</td></tr>
+  <tr><td>服务端</td><td>Apollo v0.4.6；sunshine.conf：<code>locale = zh</code>、<code>min_fps_factor = 1</code>；apps.json 的 Desktop 项带 <code>"virtual-display": true</code></td></tr>
+  <tr><td>客户端</td><td>Artemis（com.limelight.noir）</td></tr>
+  <tr><td>视频分辨率 / 帧数</td><td>4K（3840×2160）/ 60 FPS（已开「解锁所有可用帧数」）</td></tr>
+  <tr><td>视频码率</td><td>106.5 Mbps</td></tr>
+  <tr><td>超低延迟（实验性）</td><td>开</td></tr>
+  <tr><td>启用 HDR（实验性）</td><td>开</td></tr>
+  <tr><td>启用性能信息</td><td>开</td></tr>
+  <tr><td>使用虚拟显示器</td><td>暂缓（OFF）</td></tr>
 </table>
 
-<h3>PC 端 Sunshine</h3>
+<h3>上一阶段（2026-12-06）：Sunshine + Moonlight（留作对照）</h3>
 
-<pre><code>min_fps_factor = 1</code></pre>
+<p>手机端 Moonlight：4K（3840×2160）、120 FPS（配合「解锁所有可用帧数」）、150 Mbps（滑块上限）、视频帧速调节「优先最低延迟」、首选 AV1（实验性）、启用 HDR 开。</p>
 
-<h3>手机系统</h3>
+<p>PC 端 Sunshine：<code>min_fps_factor = 1</code>。</p>
 
-<pre><code>设置 → 显示 → 相机图案 → Moonlight → 显示相机图案</code></pre>
+<p>手机系统：<code>设置 → 显示 → 相机图案 → Moonlight → 显示相机图案</code>。</p>
 
 <h2>运维：启停与测量</h2>
+
+<p class="log-note">2026-12-26 升级 Apollo 后，Apollo 有自己的桌面快捷方式「开启Apollo」「Apollo管理后台」；下面这套 <code>sc query SunshineService</code> / 端口检查对应的是原版 Sunshine（现在手动停止、留作退路）。</p>
 
 <h3>服务启停</h3>
 
@@ -305,9 +400,9 @@ netstat -ano | findstr 47984      → 应有 LISTENING</code></pre>
 <h2>已知限制与不做的事</h2>
 
 <ol>
-  <li><b>静态约 35 帧</b>——不用处理，没有观感差异；</li>
+  <li><b>静态画面约 18–20 FPS（Apollo/Artemis 下）</b>——不是故障，见上文 DXGI 说明；12-06 的 Moonlight 是 32–35 帧，同样原因；</li>
   <li><b>4K120 不可得</b>——受主机输出和 USB-C 输出双重限制；</li>
-  <li><b>主机 HDR 需手动开</b>（设置 → 系统 → 屏幕 → 显示器 1 → Windows HD Color），Win10 没有 Win11 那种显眼开关，显示器不支持 HDR 时整块选项会消失；</li>
+  <li><b>HDR 还没真正通</b>——Apollo 已能创建 10-bit HEVC 编码器且 <code>Client dynamicRange: 1</code>，但主机仍在复制 SDR 物理主屏（<code>Display is HDR: false</code>），要等虚拟显示器 + 虚拟屏开 HDR；Win10 没有 Win11 那种显眼开关，显示器不支持 HDR 时整块选项会消失；</li>
   <li><b>不要升级手机系统</b>（卖家明示）；</li>
   <li><b>不要关闭蓝牙、不要用其他设备连鼠标</b>——会失去对盒子的控制；</li>
   <li><b>不要用 <code>wm size</code> 改分辨率</b>，用预装的 SecondScreen。</li>
@@ -328,4 +423,6 @@ netstat -ano | findstr 47984      → 应有 LISTENING</code></pre>
 
 <p>参数是给知道自己状态的设备准备的。</p>
 
-<p class="meta">数据说明：帧数、丢帧、解码时间来自 Moonlight 性能浮层（部分由 OCR 脚本连续采样）；游戏实测为 14 分钟 42 个样本；时间线按实际发生顺序整理（12-05 电视方案，12-06 无头方案、两轮调优与定稿）。</p>
+<p>12-26 的 Apollo/Artemis 升级又印证了一次：同一个骁龙 8 Gen 2，把「超低延迟硬解」打开，4K60 满帧下解码从 14.31 ms 降到 6.19 ms——不是硬件变了，是客户端没开那个开关。</p>
+
+<p class="meta">数据说明：帧数、丢帧、解码时间来自 Moonlight / Artemis 性能浮层（部分由 OCR 脚本连续采样）；12-06 游戏实测为 14 分钟 42 个样本；12-26 为 18 组 10 秒间隔采样，4K 静态数据来自 23:17 测试截图与对应时段的 Apollo sunshine.log；时间线按实际发生顺序整理（12-05 电视方案，12-06 无头方案与两轮调优，12-26 升级 Apollo + Artemis）。</p>
